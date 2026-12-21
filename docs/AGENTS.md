@@ -5,19 +5,21 @@
 ```text
 docs/
   architecture/  现行设计和接口取舍
+  images/        仓库文档配图
   terminology/   命名、缩写与双语对应
   testing/       测试范围和执行条件
 ```
 
 ## 内容分工
 
-| 文件 | 职责 |
-| --- | --- |
-| [architecture/home.md](architecture/home.md) | 单页布局、交互、静态交付和依赖取舍 |
-| [terminology/README.md](terminology/README.md) | 术语维护流程 |
-| [terminology/terms.md](terminology/terms.md) | 规范写法、缩写和改写对照 |
+| 文件                                                     | 职责                               |
+| -------------------------------------------------------- | ---------------------------------- |
+| [architecture/home.md](architecture/home.md)             | 单页布局、交互、静态交付和依赖取舍 |
+| [images/](images/)                                       | README 的浅色和深色主页实景横幅    |
+| [terminology/README.md](terminology/README.md)           | 术语维护流程                       |
+| [terminology/terms.md](terminology/terms.md)             | 规范写法、缩写和改写对照           |
 | [terminology/translation.md](terminology/translation.md) | 两个语言版本的文案与元信息对应规则 |
-| [testing/README.md](testing/README.md) | 测试注册表、执行条件和基线审核 |
+| [testing/README.md](testing/README.md)                   | 测试注册表、执行条件和基线审核     |
 
 ## 行文与维护
 
