@@ -6,9 +6,9 @@ Status: adopted
 
 两个范围均验证真实静态产物，属于 `system` 层级。公共夹具不作为测试入口。按目录登记，不逐文件维护用例数。
 
-| Scope | Level | Runner | Args | Metadata |
-| --- | --- | --- | --- | --- |
-| tests/e2e/*.spec.ts | system | playwright | — | browser |
+| Scope                  | Level  | Runner     | Args                          | Metadata          |
+| ---------------------- | ------ | ---------- | ----------------------------- | ----------------- |
+| tests/e2e/*.spec.ts    | system | playwright | —                             | browser           |
 | tests/visual/*.spec.ts | system | playwright | --config playwright.visual.ts | browser, snapshot |
 
 `browser` 对应 Playwright 执行器。`snapshot` 要求调用 `toHaveScreenshot` 且 [基线目录](../../tests/visual/baselines/) 包含对应 PNG。新增范围时同步登记本表和配置中的 `testDir`，通过 `--list` 核对每个测试文件都被相应执行器发现。

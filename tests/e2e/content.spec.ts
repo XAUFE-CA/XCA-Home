@@ -1,87 +1,154 @@
-import { expect, openHome, test } from '../home'
+import { expect, openHome, test } from "../home";
 
-const routes = { 'zh-CN': '/', en: '/en/' }
-const origin = 'https://xcac.net'
+const routes = { "zh-CN": "/", en: "/en/" };
+const origin = "https://xcac.net";
 
 for (const javaScriptEnabled of [false, true]) {
-  test.describe(javaScriptEnabled ? '水合后' : '无脚本静态页', () => {
-    test.use({ javaScriptEnabled })
+  test.describe(javaScriptEnabled ? "水合后" : "无脚本静态页", () => {
+    test.use({ javaScriptEnabled });
 
     for (const [lang, path] of Object.entries(routes)) {
       test(`${lang} 元数据与入口语义`, async ({ page }) => {
-        const response = await page.goto(path)
-        expect(response?.status()).toBe(200)
-        expect(response?.headers()['content-security-policy']).toMatch(/(?:^|;)\s*script-src\s+'self'\s*(?:;|$)/)
-        if (javaScriptEnabled) await expect(page.locator('.home[data-ready]')).toBeVisible()
+        const response = await page.goto(path);
+        expect(response?.status()).toBe(200);
+        expect(response?.headers()["content-security-policy"]).toMatch(
+          /(?:^|;)\s*script-src\s+'self'\s*(?:;|$)/,
+        );
+        if (javaScriptEnabled)
+          await expect(page.locator(".home[data-ready]")).toBeVisible();
 
-        await expect(page).toHaveURL(path)
-        await expect(page.locator('html')).toHaveAttribute('lang', lang)
-        const title = lang === 'zh-CN' ? /XCA 计算机学社.*官方主页/ : /XCA.*Official Home.*XAUFE Computer Association/
-        await expect(page).toHaveTitle(title)
-        const localized = lang === 'zh-CN' ? /[\u3400-\u9FFF]/ : /^(?!.*[\u3400-\u9FFF]).*[a-z]/i
-        await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', localized)
-        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', origin + path)
-        for (const [locale, target] of Object.entries({ ...routes, 'x-default': '/' })) {
-          await expect(page.locator(`link[rel="alternate"][hreflang="${locale}"]`)).toHaveAttribute('href', origin + target)
+        await expect(page).toHaveURL(path);
+        await expect(page.locator("html")).toHaveAttribute("lang", lang);
+        const title =
+          lang === "zh-CN"
+            ? /XCA 计算机学社.*官方主页/
+            : /XCA.*Official Home.*XAUFE Computer Association/;
+        await expect(page).toHaveTitle(title);
+        const localized =
+          lang === "zh-CN"
+            ? /[\u3400-\u9FFF]/
+            : /^(?!.*[\u3400-\u9FFF]).*[a-z]/i;
+        await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+          "content",
+          localized,
+        );
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+          "href",
+          origin + path,
+        );
+        for (const [locale, target] of Object.entries({
+          ...routes,
+          "x-default": "/",
+        })) {
+          await expect(
+            page.locator(`link[rel="alternate"][hreflang="${locale}"]`),
+          ).toHaveAttribute("href", origin + target);
         }
-        const og = (key: string) => page.locator(`meta[property="og:${key}"]`)
-        await expect(og('title')).toHaveAttribute('content', title)
-        await expect(og('description')).toHaveAttribute('content', /XCA Portal.*XCA OJ/)
-        await expect(og('description')).toHaveAttribute('content', localized)
-        await expect(og('url')).toHaveAttribute('content', origin + path)
-        await expect(og('image')).toHaveAttribute('content', /^https:\/\/xcac\.net\/\S+/)
+        const og = (key: string) => page.locator(`meta[property="og:${key}"]`);
+        await expect(og("title")).toHaveAttribute("content", title);
+        await expect(og("description")).toHaveAttribute(
+          "content",
+          /XCA Portal.*XCA OJ/,
+        );
+        await expect(og("description")).toHaveAttribute("content", localized);
+        await expect(og("url")).toHaveAttribute("content", origin + path);
+        await expect(og("image")).toHaveAttribute(
+          "content",
+          /^https:\/\/xcac\.net\/\S+/,
+        );
 
-        const other = lang === 'zh-CN' ? 'en' : 'zh-CN'
-        await expect(page.locator('header a[hreflang]')).toHaveAttribute('hreflang', other)
-        await expect(page.locator('header a[hreflang]')).toHaveAttribute('href', routes[other])
-        const github = page.locator('header').getByRole('link', { name: /GitHub/i })
-        await expect(github).toHaveAttribute('href', 'https://github.com/XAUFE-CA/XCA-Home')
-        const credit = page.locator('footer small')
-        expect((await credit.textContent())?.trim()).toMatch(/^© 2026(?: - \d{4})? XAUFE-CA \| Shenshijun$/)
-        await expect(credit.getByRole('link', { name: 'XAUFE-CA' })).toHaveAttribute('href', 'https://github.com/XAUFE-CA')
-        await expect(credit.getByRole('link', { name: 'Shenshijun' })).toHaveAttribute('href', 'https://shenshijun.space')
-        const registration = page.getByRole('contentinfo').getByRole('link', { name: '陕ICP备2026036816号-1', exact: true })
-        await expect(registration).toHaveAttribute('href', 'https://beian.miit.gov.cn/')
-        await expect(registration).toHaveAttribute('lang', 'zh-CN')
-        const zh = lang === 'zh-CN'
-        const portal = page.getByRole('region', { name: 'XCA Portal' })
-        const domain = portal.getByRole('link', { name: 'portal.xcac.net', exact: true })
-        await expect(domain).toHaveAttribute('href', 'https://portal.xcac.net')
-        await expect(portal).toHaveAccessibleDescription(zh ? /^学社门户 社区 · 成员 · 活动 / : /^Club portal Community · Members · Events /)
+        const other = lang === "zh-CN" ? "en" : "zh-CN";
+        await expect(page.locator("header a[hreflang]")).toHaveAttribute(
+          "hreflang",
+          other,
+        );
+        await expect(page.locator("header a[hreflang]")).toHaveAttribute(
+          "href",
+          routes[other],
+        );
+        const github = page
+          .locator("header")
+          .getByRole("link", { name: /GitHub/i });
+        await expect(github).toHaveAttribute(
+          "href",
+          "https://github.com/XAUFE-CA/XCA-Home",
+        );
+        const credit = page.locator("footer small");
+        expect((await credit.textContent())?.trim()).toMatch(
+          /^© 2026(?: - \d{4})? XAUFE-CA \| Shenshijun$/,
+        );
+        await expect(
+          credit.getByRole("link", { name: "XAUFE-CA" }),
+        ).toHaveAttribute("href", "https://github.com/XAUFE-CA");
+        await expect(
+          credit.getByRole("link", { name: "Shenshijun" }),
+        ).toHaveAttribute("href", "https://shenshijun.space");
+        const registration = page
+          .getByRole("contentinfo")
+          .getByRole("link", { name: "陕ICP备2026036816号-1", exact: true });
+        await expect(registration).toHaveAttribute(
+          "href",
+          "https://beian.miit.gov.cn/",
+        );
+        await expect(registration).toHaveAttribute("lang", "zh-CN");
+        const zh = lang === "zh-CN";
+        const portal = page.getByRole("region", { name: "XCA Portal" });
+        const domain = portal.getByRole("link", {
+          name: "portal.xcac.net",
+          exact: true,
+        });
+        await expect(domain).toHaveAttribute("href", "https://portal.xcac.net");
+        await expect(portal).toHaveAccessibleDescription(
+          zh
+            ? /^学社门户 社区 · 成员 · 活动 /
+            : /^Club portal Community · Members · Events /,
+        );
         if (javaScriptEnabled) {
-          const enter = portal.getByRole('button', { name: zh ? '点击进入' : 'Enter', exact: true })
-          await expect(enter).toBeEnabled()
-          await expect(enter).not.toHaveAttribute('href')
-          await expect(enter).toHaveAccessibleDescription('XCA Portal')
+          const enter = portal.getByRole("button", {
+            name: zh ? "点击进入" : "Enter",
+            exact: true,
+          });
+          await expect(enter).toBeEnabled();
+          await expect(enter).not.toHaveAttribute("href");
+          await expect(enter).toHaveAccessibleDescription("XCA Portal");
         }
-        const oj = page.getByRole('region', { name: 'XCA OJ' })
-        await expect(oj).toHaveAccessibleDescription(zh
-          ? '在线评测系统 算法 · 评测 · 竞赛 开发中 oj.xcac.net'
-          : 'Online judge Algorithms · Judging · Contests In development oj.xcac.net')
-        await expect(oj.locator('a')).toHaveCount(0)
-        await expect(oj.getByRole('button', { name: zh ? '开发中' : 'In development' })).toBeDisabled()
-        await expect(oj.getByText('oj.xcac.net', { exact: true })).toBeVisible()
-        if (zh) await expect(page.locator('footer')).toContainText('真诚、包容、和谐、热爱')
-      })
+        const oj = page.getByRole("region", { name: "XCA OJ" });
+        await expect(oj).toHaveAccessibleDescription(
+          zh
+            ? "在线评测系统 算法 · 评测 · 竞赛 开发中 oj.xcac.net"
+            : "Online judge Algorithms · Judging · Contests In development oj.xcac.net",
+        );
+        await expect(oj.locator("a")).toHaveCount(0);
+        await expect(
+          oj.getByRole("button", { name: zh ? "开发中" : "In development" }),
+        ).toBeDisabled();
+        await expect(
+          oj.getByText("oj.xcac.net", { exact: true }),
+        ).toBeVisible();
+        if (zh)
+          await expect(page.locator("footer")).toContainText(
+            "真诚、包容、和谐、热爱",
+          );
+      });
     }
-  })
+  });
 }
 
-test('标签页图标跟随系统，页内标识服从手动主题', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'light' })
-  await openHome(page)
-  const icon = page.locator('link[rel="icon"]')
-  const href = await icon.getAttribute('href')
-  expect(href).toMatch(/^data:image\/svg\+xml,/)
-  await page.locator('header button').click()
-  await expect(page.locator('header h1 img')).toHaveCSS('filter', 'invert(1)')
-  await expect(icon).toHaveAttribute('href', href!)
-  await page.goto(href!)
-  const mark = page.locator('svg path').first()
-  await expect(mark).toHaveCSS('fill', 'rgb(22, 22, 22)')
-  await page.emulateMedia({ colorScheme: 'dark' })
-  await expect(mark).toHaveCSS('fill', 'rgb(233, 233, 233)')
-})
+test("标签页图标跟随系统，页内标识服从手动主题", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await openHome(page);
+  const icon = page.locator('link[rel="icon"]');
+  const href = await icon.getAttribute("href");
+  expect(href).toMatch(/^data:image\/svg\+xml,/);
+  await page.locator("header button").click();
+  await expect(page.locator("header h1 img")).toHaveCSS("filter", "invert(1)");
+  await expect(icon).toHaveAttribute("href", href!);
+  await page.goto(href!);
+  const mark = page.locator("svg path").first();
+  await expect(mark).toHaveCSS("fill", "rgb(22, 22, 22)");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(mark).toHaveCSS("fill", "rgb(233, 233, 233)");
+});
 
 for (const path of ["button", "domain", "menu", "reduced", "paused"] as const) {
   test(`门户导航只在普通转场中携带明暗片段：${path}`, async ({ page }) => {
@@ -161,113 +228,152 @@ test.describe("窄屏产品图形", () => {
       await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
       await expect(page).toHaveURL("/");
     }
-  })
-})
+  });
+});
 
-test('右键菜单区分产品，切换主题和语言，保留链接和选区的原生操作', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'light' })
-  await openHome(page)
-  const portal = page.getByRole('heading', { name: 'XCA Portal' })
-  const oj = page.getByRole('heading', { name: 'XCA OJ' })
-  const menu = page.getByRole('menu')
-  await portal.click({ button: 'right' })
-  await expect(menu).toHaveAccessibleName('XCA Portal')
-  await expect(menu).toHaveText('XCA Portal 点击进入 显示 切换到深色模式 暂停动画 语言 切换到英文', { useInnerText: true })
-  await expect(menu.getByRole('separator')).toHaveCount(2)
-  await expect(menu).toHaveCSS('opacity', '1')
-  await expect(menu.getByRole('menuitem', { name: '点击进入' })).toBeEnabled()
-  await menu.getByRole('menuitem', { name: '切换到深色模式' }).click()
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
-  await expect(menu).toBeHidden()
-  await oj.click({ button: 'right' })
-  await expect(menu).toHaveCSS('opacity', '1')
-  await expect(menu.getByRole('menuitem', { name: '开发中' })).toBeDisabled()
-  await menu.getByRole('menuitem', { name: '切换到英文', exact: true }).click()
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-  await expect(menu).toBeHidden()
-  await page.mouse.click(1432, 890, { button: 'right' })
-  await expect(menu).toHaveAccessibleName('XAUFE Computer Association')
-  await expect(menu.getByRole('separator')).toHaveCount(1)
-  await expect(menu.getByText('Display', { exact: true })).toBeVisible()
-  await expect(menu.getByText('Language', { exact: true })).toBeVisible()
-  await expect(menu).toHaveCSS('opacity', '1')
-  await expect(menu).toBeInViewport({ ratio: .99 })
-  await expect(menu.getByRole('menuitem', { name: 'Switch to light mode' })).toBeVisible()
-  await expect(menu.getByRole('menuitem', { name: 'Enter' })).toHaveCount(0)
-  await menu.getByRole('menuitem', { name: 'Switch to Simplified Chinese', exact: true }).click()
-  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
-  await expect(menu).toBeHidden()
-  await page.mouse.click(1432, 890, { button: 'right' })
-  await expect(menu).toHaveAccessibleName('XCA 计算机学社')
-  await expect(menu).toHaveCSS('opacity', '1')
-  await expect(menu).toBeInViewport({ ratio: .99 })
-  await page.mouse.click(40, 40)
-  await expect(menu).toBeHidden()
-  const native = (target: typeof portal) => target.evaluate(el =>
-    el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })),
-  )
-  expect(await native(page.getByRole('link', { name: 'portal.xcac.net' }))).toBe(true)
-  await portal.selectText()
-  expect(await native(portal)).toBe(true)
-  await expect(menu).toBeHidden()
-})
+test("右键菜单区分产品，切换主题和语言，保留链接和选区的原生操作", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await openHome(page);
+  const portal = page.getByRole("heading", { name: "XCA Portal" });
+  const oj = page.getByRole("heading", { name: "XCA OJ" });
+  const menu = page.getByRole("menu");
+  await portal.click({ button: "right" });
+  await expect(menu).toHaveAccessibleName("XCA Portal");
+  await expect(menu).toHaveText(
+    "XCA Portal 点击进入 显示 切换到深色模式 暂停动画 语言 切换到英文",
+    { useInnerText: true },
+  );
+  await expect(menu.getByRole("separator")).toHaveCount(2);
+  await expect(menu).toHaveCSS("opacity", "1");
+  await expect(menu.getByRole("menuitem", { name: "点击进入" })).toBeEnabled();
+  await menu.getByRole("menuitem", { name: "切换到深色模式" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(menu).toBeHidden();
+  await oj.click({ button: "right" });
+  await expect(menu).toHaveCSS("opacity", "1");
+  await expect(menu.getByRole("menuitem", { name: "开发中" })).toBeDisabled();
+  await menu.getByRole("menuitem", { name: "切换到英文", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(menu).toBeHidden();
+  await page.mouse.click(1432, 890, { button: "right" });
+  await expect(menu).toHaveAccessibleName("XAUFE Computer Association");
+  await expect(menu.getByRole("separator")).toHaveCount(1);
+  await expect(menu.getByText("Display", { exact: true })).toBeVisible();
+  await expect(menu.getByText("Language", { exact: true })).toBeVisible();
+  await expect(menu).toHaveCSS("opacity", "1");
+  await expect(menu).toBeInViewport({ ratio: 0.99 });
+  await expect(
+    menu.getByRole("menuitem", { name: "Switch to light mode" }),
+  ).toBeVisible();
+  await expect(menu.getByRole("menuitem", { name: "Enter" })).toHaveCount(0);
+  await menu
+    .getByRole("menuitem", {
+      name: "Switch to Simplified Chinese",
+      exact: true,
+    })
+    .click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+  await expect(menu).toBeHidden();
+  await page.mouse.click(1432, 890, { button: "right" });
+  await expect(menu).toHaveAccessibleName("XCA 计算机学社");
+  await expect(menu).toHaveCSS("opacity", "1");
+  await expect(menu).toBeInViewport({ ratio: 0.99 });
+  await page.mouse.click(40, 40);
+  await expect(menu).toBeHidden();
+  const native = (target: typeof portal) =>
+    target.evaluate((el) =>
+      el.dispatchEvent(
+        new MouseEvent("contextmenu", { bubbles: true, cancelable: true }),
+      ),
+    );
+  expect(
+    await native(page.getByRole("link", { name: "portal.xcac.net" })),
+  ).toBe(true);
+  await portal.selectText();
+  expect(await native(portal)).toBe(true);
+  await expect(menu).toBeHidden();
+});
 
-test('键盘上下文菜单支持方向键、暂停和退出后归还焦点', async ({ page }) => {
-  await openHome(page)
-  const button = page.getByRole('button', { name: '点击进入' })
-  const menu = page.getByRole('menu')
-  await button.press('Shift+F10')
-  await expect(menu.getByRole('menuitem', { name: '点击进入' })).toBeFocused()
-  await page.keyboard.press('ArrowDown')
-  await expect(menu.getByRole('menuitem', { name: /^切换到[深浅]色模式$/ })).toBeFocused()
-  await page.keyboard.press('ArrowDown')
-  await page.keyboard.press('Enter')
-  await expect(page.locator('footer button')).toHaveAccessibleName('继续动画')
-  await expect(button).toBeFocused()
-  await button.press('Shift+F10')
-  await expect(menu).toBeVisible()
-  await page.keyboard.press('Escape')
-  await expect(menu).toBeHidden()
-  await expect(button).toBeFocused()
-})
+test("键盘上下文菜单支持方向键、暂停和退出后归还焦点", async ({ page }) => {
+  await openHome(page);
+  const button = page.getByRole("button", { name: "点击进入" });
+  const menu = page.getByRole("menu");
+  await button.press("Shift+F10");
+  await expect(menu.getByRole("menuitem", { name: "点击进入" })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(
+    menu.getByRole("menuitem", { name: /^切换到[深浅]色模式$/ }),
+  ).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("footer button")).toHaveAccessibleName("继续动画");
+  await expect(button).toBeFocused();
+  await button.press("Shift+F10");
+  await expect(menu).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(button).toBeFocused();
+});
 
-test('爬虫可发现包含两种语言的站点地图', async ({ request }) => {
-  const robots = await request.get('/robots.txt')
-  expect(robots.status()).toBe(200)
-  expect(await robots.text()).toMatch(/^Sitemap:\s*https:\/\/xcac\.net\/sitemap\.xml\s*$/im)
-  const sitemap = await request.get('/sitemap.xml')
-  expect(sitemap.status()).toBe(200)
-  const xml = await sitemap.text()
-  for (const path of Object.values(routes)) expect(xml).toContain(`<loc>${origin}${path}</loc>`)
-})
+test("爬虫可发现包含两种语言的站点地图", async ({ request }) => {
+  const robots = await request.get("/robots.txt");
+  expect(robots.status()).toBe(200);
+  expect(await robots.text()).toMatch(
+    /^Sitemap:\s*https:\/\/xcac\.net\/sitemap\.xml\s*$/im,
+  );
+  const sitemap = await request.get("/sitemap.xml");
+  expect(sitemap.status()).toBe(200);
+  const xml = await sitemap.text();
+  for (const path of Object.values(routes))
+    expect(xml).toContain(`<loc>${origin}${path}</loc>`);
+});
 
-test('切换语言和历史回退同步文案与元信息，保留主题和暂停状态', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'dark' })
-  await openHome(page)
-  await page.getByRole('button', { name: '暂停动画' }).click()
-  for (const [lang, path] of [['en', '/en/'], ['zh-CN', '/']] as const) {
+test("切换语言和历史回退同步文案与元信息，保留主题和暂停状态", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await openHome(page);
+  await page.getByRole("button", { name: "暂停动画" }).click();
+  for (const [lang, path] of [
+    ["en", "/en/"],
+    ["zh-CN", "/"],
+  ] as const) {
     await Promise.all([
-      page.waitForURL(path, { waitUntil: 'load' }),
-      page.locator('header a[hreflang]').click(),
-    ])
-    await expect(page).toHaveURL(path)
-    await expect(page.locator('.home[data-ready]')).toBeVisible()
-    await expect(page.locator('html')).toHaveAttribute('lang', lang)
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
-    await expect(page.locator('[data-product="oj"]')).toContainText(lang === 'en' ? 'In development' : '开发中')
-    await expect(page.locator('footer button')).toHaveAccessibleName(lang === 'en' ? 'Resume animation' : '继续动画')
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', origin + path)
-    await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', lang === 'en' ? 'en_US' : 'zh_CN')
-    await expect(page).toHaveTitle(lang === 'en' ? /Official Home/ : /官方主页/)
+      page.waitForURL(path, { waitUntil: "load" }),
+      page.locator("header a[hreflang]").click(),
+    ]);
+    await expect(page).toHaveURL(path);
+    await expect(page.locator(".home[data-ready]")).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", lang);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(page.locator('[data-product="oj"]')).toContainText(
+      lang === "en" ? "In development" : "开发中",
+    );
+    await expect(page.locator("footer button")).toHaveAccessibleName(
+      lang === "en" ? "Resume animation" : "继续动画",
+    );
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      origin + path,
+    );
+    await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute(
+      "content",
+      lang === "en" ? "en_US" : "zh_CN",
+    );
+    await expect(page).toHaveTitle(
+      lang === "en" ? /Official Home/ : /官方主页/,
+    );
   }
-  await page.goBack()
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-  await expect(page.locator('h1')).toHaveText('XAUFE Computer Association')
-  await page.goForward()
-  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
-  await expect(page.locator('h1')).toHaveText('XCA 计算机学社')
-  await expect(page.locator('footer button')).toHaveAccessibleName('继续动画')
-})
+  await page.goBack();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator("h1")).toHaveText("XAUFE Computer Association");
+  await page.goForward();
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+  await expect(page.locator("h1")).toHaveText("XCA 计算机学社");
+  await expect(page.locator("footer button")).toHaveAccessibleName("继续动画");
+});
 
 test("手动主题优先于系统偏好，刷新后仍可切回浅色", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });

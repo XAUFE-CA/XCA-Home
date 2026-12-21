@@ -38,25 +38,27 @@ xca-home/
 
 ## 事实依据
 
-| 事项 | 唯一维护处 |
-| --- | --- |
-| 组织、产品、目标地址和页面文案 | [产品配置](app/data/home.ts) |
-| 生成策略、样式依赖和资源裁剪 | [Nuxt 配置](nuxt.config.ts) |
-| 设计与技术取舍 | [入口架构](docs/architecture/home.md) |
-| 项目名、缩写、文案和翻译 | [术语表](docs/terminology/terms.md)、[翻译规则](docs/terminology/translation.md) |
-| 运行环境、输出和安全响应头 | [依赖清单](package.json)、[EdgeOne 配置](edgeone.json) |
-| 测试层级和检查环境 | [测试注册表](docs/testing/README.md)、[CI](.github/workflows/quality.yml) |
+| 事项                           | 唯一维护处                                                                       |
+| ------------------------------ | -------------------------------------------------------------------------------- |
+| 组织、产品、目标地址和页面文案 | [产品配置](app/data/home.ts)                                                     |
+| 生成策略、样式依赖和资源裁剪   | [Nuxt 配置](nuxt.config.ts)                                                      |
+| 设计与技术取舍                 | [入口架构](docs/architecture/home.md)                                            |
+| 项目名、缩写、文案和翻译       | [术语表](docs/terminology/terms.md)、[翻译规则](docs/terminology/translation.md) |
+| 运行环境、输出和安全响应头     | [依赖清单](package.json)、[EdgeOne 配置](edgeone.json)                           |
+| 代码格式化范围和风格           | [Biome 配置](biome.json)                                                         |
+| 测试层级和检查环境             | [测试注册表](docs/testing/README.md)、[CI](.github/workflows/quality.yml)        |
 
 ## 格式与验证
 
 编码与行尾遵循 [.editorconfig](.editorconfig) 和 [.gitattributes](.gitattributes)。新增目录入口不超过 120 行，根入口不超过 250 行。先迁移专题细节，不为满足行数拆分同一条规则。
 
-| 改动 | 必须核对 |
-| --- | --- |
-| 文档与目录 | 相对链接、职责表、术语和测试范围与实际文件一致 |
-| 页面、交互、图形或文案 | 类型检查、Lint、静态构建、三引擎行为测试；画面变化再做视觉回归 |
-| 样式库、字体、资产 | 同页面检查，另核对外部请求、CSP、明暗主题和实际首屏 |
-| 构建、锁文件、预览或 CI | 冻结安装、类型检查、Lint、构建，使用真实产物验证受影响的执行入口 |
+| 改动                    | 必须核对                                                                   |
+| ----------------------- | -------------------------------------------------------------------------- |
+| 代码格式                | `bun run format:check`，自动修复用 `bun run format`                        |
+| 文档与目录              | 相对链接、职责表、术语和测试范围与实际文件一致                             |
+| 页面、交互、图形或文案  | 类型检查、Lint、静态构建、三引擎行为测试；画面变化再做视觉回归             |
+| 样式库、字体、资产      | 同页面检查，另核对外部请求、CSP、明暗主题和实际首屏                        |
+| 构建、锁文件、预览或 CI | 冻结安装、类型检查、Lint、格式检查、构建，使用真实产物验证受影响的执行入口 |
 
 ## 文档与交付
 

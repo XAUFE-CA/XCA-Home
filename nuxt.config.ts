@@ -9,12 +9,16 @@ const brandDir = fileURLToPath(
 ).replaceAll("\\", "/");
 
 export default defineNuxtConfig({
-  compatibilityDate: '2026-11-01',
+  compatibilityDate: "2026-11-01",
   devtools: { enabled: false },
   telemetry: false,
-  css: ['@neoverse-ui/tailwind/index.css', '~/assets/home.css'],
+  css: ["@neoverse-ui/tailwind/index.css", "~/assets/home.css"],
   features: { inlineStyles: false },
-  experimental: { appManifest: false, entryImportMap: false, payloadExtraction: 'client' },
+  experimental: {
+    appManifest: false,
+    entryImportMap: false,
+    payloadExtraction: "client",
+  },
   vite: {
     plugins: [
       {
@@ -95,6 +99,6 @@ export default defineNuxtConfig({
     },
   },
   nitro: {
-    prerender: { routes: ['/', '/en/'], failOnError: true },
+    prerender: { routes: ["/", "/en/"], failOnError: true },
   },
-})
+});

@@ -7,10 +7,12 @@
     "node": "^22.22.3 || ^24.15.0 || >=26"
   },
   "scripts": {
-    "dev": "nuxt dev --host 127.0.0.1",
+    "dev": "nuxt dev --host 127.0.0.1 --port 4000",
     "prepare": "nuxt prepare",
     "build": "nuxt generate && bun scripts/static.ts",
     "preview": "bun scripts/preview.ts",
+    "format": "biome check --write .",
+    "format:check": "biome check .",
     "lint": "eslint .",
     "typecheck": "nuxt typecheck && tsc -p tsconfig.tools.json",
     "e2e": "playwright test",
@@ -26,6 +28,7 @@
     "vue-router": "5.7.6"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.11",
     "@neoverse-ui/tailwind": "0.5.0",
     "@nuxt/eslint-config": "1.17.0",
     "@playwright/test": "1.65.1",

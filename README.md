@@ -29,8 +29,11 @@ bun run dev
 ```sh
 bun run typecheck
 bun run lint
+bun run format:check
 bun run build
 ```
+
+`bun run format` 使用 [Biome](biome.json) 格式化代码；`bun run format:check` 检查格式。
 
 静态产物位于 `.output/public`。运行 `bun run preview` 后访问 [静态预览](http://127.0.0.1:4173/)。
 
