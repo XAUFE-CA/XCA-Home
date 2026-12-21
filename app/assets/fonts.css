@@ -1,0 +1,17 @@
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/inter/files/inter-latin-standard-normal.woff2")
+    format("woff2");
+}
+
+@font-face {
+  font-family: "Noto XCA";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/brand/noto-xca.woff2") format("woff2");
+  unicode-range: U+3001-3002, U+4E00-9FFF;
+}

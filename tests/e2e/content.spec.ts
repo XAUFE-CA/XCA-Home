@@ -211,16 +211,49 @@ test('切换语言和历史回退同步文案与元信息，保留主题和暂�
   await expect(page.locator('footer button')).toHaveAccessibleName('继续动画')
 })
 
-test('手动主题优先于系统偏好，刷新后仍可切回浅色', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'light' })
-  await openHome(page)
-  const root = page.locator('html')
-  await expect(root).toHaveAttribute('data-theme', 'light')
-  await page.getByRole('button', { name: '切换到深色模式' }).click()
-  await expect(root).toHaveAttribute('data-theme', 'dark')
-  await page.reload()
-  await expect(page.locator('.home[data-ready]')).toBeVisible()
-  await expect(root).toHaveAttribute('data-theme', 'dark')
-  await page.getByRole('button', { name: '切换到浅色模式' }).click()
-  await expect(root).toHaveAttribute('data-theme', 'light')
-})
+test("手动主题优先于系统偏好，刷新后仍可切回浅色", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await openHome(page);
+  const root = page.locator("html");
+  await expect(root).toHaveAttribute("data-theme", "light");
+  await page.getByRole("button", { name: "切换到深色模式" }).click();
+  await expect(root).toHaveAttribute("data-theme", "dark");
+
+  // Capture the first rendered frame, not the settled result after hydration.
+  await page.addInitScript(() => {
+    const { promise, resolve } = Promise.withResolvers<{
+      visible: boolean;
+      scheme: string;
+    }>();
+    function sample() {
+      if (!document.querySelector("footer"))
+        return requestAnimationFrame(sample);
+      const visible = [
+        "header",
+        ".scene",
+        "h2",
+        ".summary",
+        ".destination",
+        "footer",
+      ].every(
+        (selector) =>
+          getComputedStyle(document.querySelector(selector)!).opacity === "1",
+      );
+      resolve({
+        visible,
+        scheme: getComputedStyle(document.documentElement).colorScheme,
+      });
+    }
+    Object.assign(window, { firstFrame: promise });
+    requestAnimationFrame(sample);
+  });
+  await page.reload();
+  expect(await page.evaluate(() => Reflect.get(window, "firstFrame"))).toEqual({
+    visible: true,
+    scheme: "dark",
+  });
+  await expect(page.locator(".home[data-ready]")).toBeVisible();
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  await page.getByRole("button", { name: "切换到浅色模式" }).click();
+  await expect(root).toHaveAttribute("data-theme", "light");
+});
