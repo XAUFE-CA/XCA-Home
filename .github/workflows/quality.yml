@@ -17,11 +17,11 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     steps:
       - &checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
       - &node
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: 24.18.0
       - &bun
@@ -46,11 +46,13 @@ jobs:
     steps:
       - *checkout
       - *node
+      # The Playwright image omits unzip, which setup-bun needs to extract the binary.
+      - run: apt-get update && apt-get install -y --no-install-recommends unzip && rm -rf /var/lib/apt/lists/*
       - *bun
       - run: bun install --frozen-lockfile
       - run: bun run build
       - run: bun run ${{ matrix.suite }} --update-snapshots=none
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-${{ matrix.suite }}
