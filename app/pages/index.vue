@@ -7,14 +7,25 @@ import { copyright, locales, origin, products, repository, type Locale } from '~
 
 definePageMeta({ path: '/:language(en)?', key: 'home' })
 
-const route = useRoute()
-const requested = computed<Locale>(() => route.params.language === 'en' ? 'en' : 'zh-CN')
-const locale = ref(requested.value)
-const other = computed(() => locale.value === 'en' ? 'zh-CN' : 'en')
-const text = computed(() => locales[locale.value])
-const canonical = computed(() => origin + text.value.path)
-const { href, navigate } = useLink({ to: computed(() => locales[other.value].path) })
-const { dark, ready, paused, playing, reduced, toggleTheme } = usePreferences()
+const route = useRoute();
+const requested = computed<Locale>(() =>
+  route.params.language === "en" ? "en" : "zh-CN",
+);
+const locale = ref(requested.value);
+const other = computed(() => (locale.value === "en" ? "zh-CN" : "en"));
+const text = computed(() => locales[locale.value]);
+const canonical = computed(() => origin + text.value.path);
+const { href, navigate } = useLink({
+  to: computed(
+    () =>
+      locales[other.value].path +
+      (import.meta.dev && route.query.portal === "local"
+        ? "?portal=local"
+        : ""),
+  ),
+});
+const { dark, ready, paused, playing, reduced, toggleTheme } = usePreferences();
+const { destination, enter } = useProductNavigation(playing, dark);
 // Engines with native thin rails keep scrolling on the compositor.
 const overlayScrollbar = import.meta.client && CSS.supports('selector(::-webkit-scrollbar)')
 const years = useState('copyright-years', () => {
@@ -22,8 +33,9 @@ const years = useState('copyright-years', () => {
   return year > copyright.since ? `${copyright.since} - ${year}` : String(copyright.since)
 })
 
-function enter(url: string) {
-  window.location.assign(url)
+let menuClick: { x: number; y: number } | undefined;
+function captureMenuClick(event: MouseEvent) {
+  if (event.detail) menuClick = { x: event.clientX, y: event.clientY };
 }
 
 const menuOpen = ref(false)
@@ -60,10 +72,11 @@ function showMenu(event: MouseEvent | KeyboardEvent) {
   if (!(target instanceof Element) || event.defaultPrevented || target.closest('a, img, [role="menu"], .ui-scrollbar')) return
   if (window.getSelection()?.type === 'Range' || (!keyboard && 'pointerType' in event && event.pointerType === 'touch')) return
 
-  event.preventDefault()
-  const id = target.closest<HTMLElement>('[data-product]')?.dataset.product
-  menuProduct.value = products.find(product => product.id === id)
-  keyboardMenu.value = keyboard
+  event.preventDefault();
+  const id = target.closest<HTMLElement>("[data-product]")?.dataset.product;
+  menuProduct.value = products.find((product) => product.id === id);
+  menuClick = undefined;
+  keyboardMenu.value = keyboard;
   if (keyboard) {
     const rect = target.getBoundingClientRect()
     menuPoint.value = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
@@ -73,10 +86,11 @@ function showMenu(event: MouseEvent | KeyboardEvent) {
 }
 
 function selectMenuItem({ id }: ContextMenuItem) {
-  if (id === 'enter' && menuProduct.value?.available) enter(menuProduct.value.url)
-  if (id === 'theme') toggleTheme()
-  if (id === 'motion') paused.value = !paused.value
-  if (id === 'locale') return navigate()
+  if (id === "enter" && menuProduct.value)
+    return enter(menuProduct.value, menuClick ?? menuPoint.value);
+  if (id === "theme") toggleTheme();
+  if (id === "motion") paused.value = !paused.value;
+  if (id === "locale") return navigate();
 }
 
 const home = useTemplateRef('home')
@@ -177,16 +191,24 @@ useSeoMeta({
           </div>
           <div :id="`${product.id}-destination`" class="destination nv-appear">
             <UiButton
-              v-if="product.available" class="enter" variant="secondary" surface="glass-subtle"
-              :disabled="!ready" :aria-describedby="`${product.id}-title`" @click="enter(product.url)"
+              v-if="product.available"
+              class="enter"
+              variant="secondary"
+              surface="glass-subtle"
+              :disabled="!ready"
+              :aria-describedby="`${product.id}-title`"
+              @click="enter(product, $event)"
             >
               {{ text.enter }}
               <template #trailing><ArrowUpRight /></template>
             </UiButton>
             <UiButton v-else disabled variant="secondary" surface="glass-subtle">{{ text.development }}</UiButton>
             <component
-              :is="product.available ? 'a' : 'span'" class="domain"
-              :href="product.available ? product.url : undefined" :tabindex="product.available ? 0 : undefined"
+              :is="product.available ? 'a' : 'span'"
+              class="domain"
+              :href="product.available ? destination(product) : undefined"
+              :tabindex="product.available ? 0 : undefined"
+              @click="enter(product, $event)"
             >
               <Globe aria-hidden="true" />
               {{ product.url.slice(8) }}
@@ -219,8 +241,17 @@ useSeoMeta({
     </footer>
     <UiScrollbar v-if="ready && overlayScrollbar" />
     <UiContextMenu
-      v-if="ready" v-model:open="menuOpen" v-bind="menuContent" :point="menuPoint" :auto-focus="keyboardMenu"
-      data-neoverse-material="glass" @select="selectMenuItem"
+      v-if="ready"
+      v-model:open="menuOpen"
+      v-bind="menuContent"
+      :point="menuPoint"
+      :auto-focus="keyboardMenu"
+      data-neoverse-material="glass"
+      @click.capture="captureMenuClick"
+      @select="selectMenuItem"
     />
+    <div class="portal-exit-frame" aria-hidden="true">
+      <div ref="portalExit" class="portal-exit" />
+    </div>
   </div>
 </template>

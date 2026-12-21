@@ -83,25 +83,83 @@ test('标签页图标跟随系统，页内标识服从手动主题', async ({ pa
   await expect(mark).toHaveCSS('fill', 'rgb(233, 233, 233)')
 })
 
-test('点击进入按钮直接导航到门户域名，不向外部站点发送请求', async ({ page }) => {
-  await openHome(page)
-  const portal = page.getByRole('region', { name: 'XCA Portal' })
-  // Intercept at the browser boundary before the request leaves the machine.
-  await page.route('https://portal.xcac.net/', route => route.fulfill({ status: 200, contentType: 'text/plain', body: '' }))
-  await portal.getByRole('button', { name: '点击进入' }).click()
-  await expect(page).toHaveURL('https://portal.xcac.net/')
-})
+for (const path of ["button", "domain", "menu", "reduced", "paused"] as const) {
+  test(`门户导航只在普通转场中携带明暗片段：${path}`, async ({ page }) => {
+    const colorScheme = path === "button" ? "light" : "dark";
+    await page.emulateMedia({
+      colorScheme,
+      reducedMotion: path === "reduced" ? "reduce" : "no-preference",
+    });
+    await openHome(page);
+    const portal = page.getByRole("region", { name: "XCA Portal" });
+    const requests: string[] = [];
+    await page.route("https://portal.xcac.net/**", (route) => {
+      requests.push(route.request().url());
+      return route.fulfill({
+        status: 200,
+        contentType: "text/plain",
+        body: "",
+      });
+    });
+    if (path === "paused")
+      await page.getByRole("button", { name: "暂停动画" }).click();
+    if (path === "menu") {
+      await portal.getByRole("heading").click({ button: "right" });
+      await page.getByRole("menuitem", { name: "点击进入" }).click();
+    } else if (path === "domain" || path === "reduced")
+      await portal.getByRole("link").press("Enter");
+    else await portal.getByRole("button", { name: "点击进入" }).click();
+    const fragment =
+      path === "reduced" || path === "paused" ? "" : `#xca-home-${colorScheme}`;
+    await expect(page).toHaveURL(`https://portal.xcac.net/${fragment}`);
+    expect(requests).toEqual(["https://portal.xcac.net/"]);
+    await page.goBack();
+    await expect(page.locator(".home[data-ready]")).toBeVisible();
+    await expect(portal.getByRole("button")).toBeEnabled();
+    await expect(page.locator(".portal-exit")).toBeHidden();
+  });
+}
 
-test.describe('窄屏产品图形', () => {
-  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
+test("域名链接的组合键操作仍由浏览器处理", async ({ page }) => {
+  await openHome(page);
+  const link = page.getByRole("link", { name: "portal.xcac.net" });
+  const native = await link.evaluate((element) => {
+    const results: boolean[] = [];
+    for (const key of ["metaKey", "ctrlKey", "shiftKey", "altKey"]) {
+      window.addEventListener(
+        "click",
+        (event) => {
+          results.push(!event.defaultPrevented);
+          event.preventDefault();
+        },
+        { once: true },
+      );
+      element.dispatchEvent(
+        new MouseEvent("click", {
+          [key]: true,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    }
+    return results;
+  });
+  expect(native).toEqual([true, true, true, true]);
+  await expect(page.locator(".portal-exit")).toBeHidden();
+});
 
-  test('轻触两款产品的装饰图形均不导航', async ({ page }) => {
-    await openHome(page)
-    for (const product of ['oj', 'portal']) {
-      const box = await page.locator(`[data-product="${product}"] .scene`).boundingBox()
-      if (!box) throw new Error(`找不到 ${product} 图形`)
-      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
-      await expect(page).toHaveURL('/')
+test.describe("窄屏产品图形", () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+  test("轻触两款产品的装饰图形均不导航", async ({ page }) => {
+    await openHome(page);
+    for (const product of ["oj", "portal"]) {
+      const box = await page
+        .locator(`[data-product="${product}"] .scene`)
+        .boundingBox();
+      if (!box) throw new Error(`找不到 ${product} 图形`);
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      await expect(page).toHaveURL("/");
     }
   })
 })

@@ -14,17 +14,19 @@ app/
 
 ## 文件职责
 
-| 文件 | 职责 |
-| --- | --- |
-| `app.vue` | 挂载当前页面 |
-| `pages/index.vue` | 两种语言共用的页面布局、链接与元信息 |
-| `data/home.ts` | 站点地址、双语文案、产品和可访问状态 |
-| `assets/home.css` | 排版、明暗配色、宽度分配和减少动态效果 |
-| `composables/usePreferences.ts` | 接管首帧主题，组合用户暂停、可见性与系统偏好 |
-| `components/ProductScene.vue` | 管理尺寸、指针、可见性和动画帧 |
-| `components/OrbitSphere.vue` | XCA Portal 的玻璃球、球面通信网络与前景轨道 |
-| `components/JudgeScene.vue` | XCA OJ 的代码片段、测试点与评测结果动画 |
-| `graphics/fields.ts` | 按时间和指针位置绘制两类粒子场 |
+| 文件                                  | 职责                                                                 |
+| ------------------------------------- | -------------------------------------------------------------------- |
+| `app.vue`                             | 挂载当前页面，预加载字体，服务端渲染时从官方标识生成自适应标签页图标 |
+| `pages/index.vue`                     | 两种语言共用的页面布局、链接与元信息                                 |
+| `data/home.ts`                        | 站点地址、双语文案、产品和可访问状态                                 |
+| `assets/home.css`                     | 排版、明暗配色、宽度分配和减少动态效果                               |
+| `assets/fonts.css`                    | 首帧与水合共用的本地字体声明                                         |
+| `composables/usePreferences.ts`       | 接管首帧主题，组合用户暂停、可见性与系统偏好                         |
+| `composables/useProductNavigation.ts` | 协调普通点击、键盘和菜单导航，管理门户转场与中断清理                 |
+| `components/ProductScene.vue`         | 管理尺寸、指针、可见性和动画帧                                       |
+| `components/OrbitSphere.vue`          | XCA Portal 的玻璃球、球面通信网络与前景轨道                          |
+| `components/JudgeScene.vue`           | XCA OJ 的代码片段、测试点与评测结果动画                              |
+| `graphics/fields.ts`                  | 按时间和指针位置绘制两类粒子场                                       |
 
 ## 扩展去向
 

@@ -18,21 +18,109 @@ async function changedScenes(page: Page) {
   })
 }
 
-test('暂停与继续同时作用于前景图形和背景画布', async ({ page }) => {
-  await openHome(page)
-  const movingArt = () => page.locator('.sculpture svg').evaluateAll(graphics =>
-    graphics.map(svg => svg.getAnimations({ subtree: true }).some(a => a.playState === 'running')),
-  )
-  await expect.poll(movingArt).toEqual([true, true])
-  await expect.poll(() => changedScenes(page)).toEqual([true, true])
-  const motion = page.locator('footer button')
-  await motion.click()
-  await expect.poll(movingArt).toEqual([false, false])
-  expect(await changedScenes(page)).toEqual([false, false])
-  await motion.click()
-  await expect.poll(movingArt).toEqual([true, true])
-  await expect.poll(() => changedScenes(page)).toEqual([true, true])
-})
+test("从实际点击处扩圆，覆盖四角后按 Escape 可返回主页", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await openHome(page);
+  const button = page.getByRole("button", { name: "点击进入" });
+  const layer = page.locator(".portal-exit");
+  const portal = page.getByRole("region", { name: "XCA Portal" });
+  await portal.hover();
+  await expect
+    .poll(() =>
+      portal.evaluate(
+        (el) => el.getBoundingClientRect().width / window.innerWidth,
+      ),
+    )
+    .toBeCloseTo(0.6, 3);
+  // Sample the real clip without racing navigation on a slow runner.
+  await button.evaluate((el) => {
+    el.addEventListener(
+      "click",
+      () => {
+        requestAnimationFrame(() =>
+          document.querySelector(".portal-exit")?.getAnimations()[0]?.pause(),
+        );
+      },
+      { once: true },
+    );
+  });
+  const point = await button.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    return { x: Math.floor(box.left + 12), y: Math.floor(box.top + 17) };
+  });
+  await page.mouse.click(point.x, point.y);
+  await expect(layer).toBeVisible();
+  await expect(layer).toHaveCSS("background-color", "rgb(5, 11, 20)");
+  // WebKit can expose the layer before the first frame retimes and pauses the iris.
+  await expect
+    .poll(() => layer.evaluate((el) => el.getAnimations()[0]?.playState))
+    .toBe("paused");
+  const { start, early, middle, end } = await layer.evaluate((el) => {
+    const animation = el.getAnimations()[0]!;
+    const duration = Number(animation.effect!.getComputedTiming().duration);
+    const bounds = el.getBoundingClientRect();
+    function sample(time: number) {
+      animation.currentTime = time;
+      const values = getComputedStyle(el)
+        .clipPath.match(/[\d.]+(?=px)/g)!
+        .map(Number);
+      return {
+        radius: values[0]!,
+        x: Math.round(bounds.left + values[1]!),
+        y: Math.round(bounds.top + values[2]!),
+      };
+    }
+    return {
+      start: sample(24),
+      early: sample(duration / 5),
+      middle: sample(duration / 2),
+      end: sample(duration - 0.01),
+    };
+  });
+  expect(start.radius).toBeGreaterThan(0);
+  expect(start.radius).toBeLessThan(end.radius * 0.02);
+  expect(early.radius).toBeGreaterThan(start.radius);
+  expect(early.radius).toBeLessThan(end.radius * 0.15);
+  expect(middle.radius).toBeGreaterThan(end.radius * 0.35);
+  expect(middle.radius).toBeLessThan(end.radius * 0.65);
+  for (const circle of [start, early, middle, end])
+    expect(circle).toMatchObject(point);
+  const viewport = page.viewportSize()!;
+  const { x, y } = point;
+  expect(end.radius).toBeGreaterThanOrEqual(
+    Math.hypot(
+      Math.max(x, viewport.width - x),
+      Math.max(y, viewport.height - y),
+    ) - 1,
+  );
+  await page.keyboard.press("Escape");
+  await expect(layer).toBeHidden();
+  await expect(page).toHaveURL("/");
+  await expect(button).toBeEnabled();
+});
+
+test("暂停与继续同时作用于前景图形和背景画布", async ({ page }) => {
+  await openHome(page);
+  const movingArt = () =>
+    page
+      .locator(".sculpture svg")
+      .evaluateAll((graphics) =>
+        graphics.map((svg) =>
+          svg
+            .getAnimations({ subtree: true })
+            .some((a) => a.playState === "running"),
+        ),
+      );
+  await expect.poll(movingArt).toEqual([true, true]);
+  await expect.poll(() => changedScenes(page)).toEqual([true, true]);
+  const motion = page.locator("footer button");
+  await motion.click();
+  await expect.poll(movingArt).toEqual([false, false]);
+  expect(await changedScenes(page)).toEqual([false, false]);
+  await motion.click();
+  await expect.poll(movingArt).toEqual([true, true]);
+  await expect.poll(() => changedScenes(page)).toEqual([true, true]);
+});
 
 test('切换语言时按钮宽度和产品说明位置经过中间帧', async ({ page }) => {
   await openHome(page)

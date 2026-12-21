@@ -335,6 +335,31 @@ a.domain:is(:hover, :focus-visible) { color: var(--accent); }
   .masthead .ui-icon-button { width: 39px; }
 }
 
+/* Blur after Neoverse clips the fill. Overscan keeps the feather outside the final frame. */
+.portal-exit-frame {
+  --feather: clamp(6px, 1.35vmin, 14px);
+  position: fixed;
+  inset: calc(-4 * var(--feather));
+  z-index: var(--neoverse-layout-layer-toast);
+  visibility: hidden;
+}
+.portal-exit-frame:has([data-tone]) {
+  visibility: visible;
+  filter: blur(var(--feather));
+}
+.portal-exit {
+  height: 100%;
+  background-color: var(--neoverse-color-neutral-50);
+}
+.portal-exit[data-tone="dark"] {
+  background-color: var(--neoverse-color-neutral-950);
+}
+:root:has(.portal-exit[data-tone]) {
+  --neoverse-motion-page-expressive-duration: var(
+    --neoverse-motion-page-duration
+  );
+}
+
 /* Both products arrive together. Release the animation layer after entry so glass samples the page. */
 .home .nv-appear {
   --neoverse-motion-enter-duration: var(--neoverse-motion-spatial-duration);
