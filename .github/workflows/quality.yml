@@ -39,6 +39,9 @@ jobs:
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
       options: --ipc=host
+    env:
+      # The runner mounts HOME at /github/home owned by pwuser; Firefox refuses to start and WebKit stalls transitions as root.
+      HOME: /root
     strategy:
       fail-fast: false
       matrix:

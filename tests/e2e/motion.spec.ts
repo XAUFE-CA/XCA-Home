@@ -129,52 +129,82 @@ test("暂停与继续同时作用于前景图形和背景画布", async ({ page 
 test("切换语言时按钮宽度和产品说明位置经过中间帧", async ({ page }) => {
   await openHome(page);
   const portal = page.locator('[data-product="portal"]');
-  const samples = await portal.evaluateHandle((region) => {
-    const button = region.querySelector("button")!;
-    const label = region.querySelector("strong")!;
-    const widths: number[] = [];
-    const positions: number[] = [];
-    function record() {
-      widths.push(button.getBoundingClientRect().width);
-      positions.push(label.getBoundingClientRect().left);
-    }
-    record();
-    const observer = new ResizeObserver(record);
-    observer.observe(button);
-    observer.observe(label);
-    return { widths, positions, observer, record };
+  const measure = () =>
+    portal.evaluate((region) => ({
+      button: region.querySelector("button")!.getBoundingClientRect().width,
+      label: region.querySelector("strong")!.getBoundingClientRect().left,
+    }));
+  const initial = await measure();
+  // Hold generated motion on the timeline so sampling does not depend on frame pacing.
+  await page.evaluate(() => {
+    const animations: Animation[] = [];
+    Object.assign(window, { __layoutAnimations: animations });
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (
+      this: Element,
+      keyframes: Keyframe[] | PropertyIndexedKeyframes | null,
+      options?: number | KeyframeAnimationOptions,
+    ) {
+      const animation = animate.call(this, keyframes, options);
+      animation.pause();
+      animations.push(animation);
+      return animation;
+    };
   });
   await page.getByRole("link", { name: "English" }).click();
   await expect(portal.getByRole("button", { name: "Enter" })).toBeVisible();
   await expect
     .poll(() =>
-      portal.evaluate((el) =>
-        el
-          .querySelector("button")!
-          .getAnimations()
-          .some((a) => a.playState === "running"),
-      ),
+      page.evaluate(() => {
+        const animations = (
+          window as unknown as { __layoutAnimations: Animation[] }
+        ).__layoutAnimations;
+        const button = document.querySelector('[data-product="portal"] button');
+        const label = document.querySelector('[data-product="portal"] strong');
+        return (
+          animations.some(
+            (animation) =>
+              (animation.effect as KeyframeEffect | null)?.target === button,
+          ) &&
+          animations.some(
+            (animation) =>
+              (animation.effect as KeyframeEffect | null)?.target === label,
+          )
+        );
+      }),
     )
-    .toBe(false);
-  const tracks = await samples.evaluate(
-    ({ widths, positions, observer, record }) => {
-      observer.disconnect();
-      record();
-      return [widths, positions];
-    },
-  );
-  await samples.dispose();
-  for (const track of tracks) {
-    const first = track[0]!;
-    const last = track.at(-1)!;
-    expect(
-      track.some(
-        (value) =>
-          value > Math.min(first, last) + 0.1 &&
-          value < Math.max(first, last) - 0.1,
-      ),
-    ).toBe(true);
+    .toBe(true);
+  const sample = (fraction: number) =>
+    portal.evaluate((region, fraction) => {
+      const animations = (
+        window as unknown as { __layoutAnimations: Animation[] }
+      ).__layoutAnimations;
+      for (const animation of animations) {
+        const duration = Number(animation.effect?.getComputedTiming().duration);
+        animation.currentTime = duration * fraction;
+      }
+      return {
+        button: region.querySelector("button")!.getBoundingClientRect().width,
+        label: region.querySelector("strong")!.getBoundingClientRect().left,
+      };
+    }, fraction);
+  const start = await sample(0);
+  const middle = await sample(0.5);
+  const end = await sample(1);
+  expect(start).toEqual(initial);
+  for (const key of ["button", "label"] as const) {
+    const from = start[key];
+    const to = end[key];
+    expect(Math.abs(to - from)).toBeGreaterThan(0.1);
+    expect(middle[key]).toBeGreaterThan(Math.min(from, to) + 0.1);
+    expect(middle[key]).toBeLessThan(Math.max(from, to) - 0.1);
   }
+  await page.evaluate(() => {
+    const animations = (
+      window as unknown as { __layoutAnimations: Animation[] }
+    ).__layoutAnimations;
+    for (const animation of animations) animation.finish();
+  });
 });
 
 test("减少动态效果时场景静止，悬停、切换主题与语言不播放过渡", async ({
