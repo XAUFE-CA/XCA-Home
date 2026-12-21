@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import inter from "@fontsource-variable/inter/files/inter-latin-standard-normal.woff2?url";
+import inter from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 import faces from "~/assets/fonts.css?inline";
 import mark from "~~/public/brand/ca-mark.svg?raw";
 
@@ -19,6 +19,8 @@ if (import.meta.server) {
   }
   const font = {
     rel: "preload",
+    // Discover both fonts after theme.js and before the inline styles.
+    tagPriority: 50,
     as: "font",
     type: "font/woff2",
     crossorigin: "anonymous",

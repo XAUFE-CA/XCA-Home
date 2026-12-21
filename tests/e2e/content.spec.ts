@@ -3,6 +3,26 @@ import { expect, openHome, test } from "../home";
 const routes = { "zh-CN": "/", en: "/en/" };
 const origin = "https://xcac.net";
 
+for (const [lang, path] of Object.entries(routes)) {
+  test(`${lang} 首屏预加载的中英文字体各请求一次`, async ({ page }) => {
+    const fonts: string[] = [];
+    page.on("request", (request) => {
+      if (request.resourceType() === "font") fonts.push(request.url());
+    });
+    await openHome(page, path);
+    const preloads = await page
+      .locator('link[rel="preload"][as="font"][crossorigin]')
+      .evaluateAll((links: HTMLLinkElement[]) =>
+        links.map((link) => link.href),
+      );
+    expect(preloads.sort()).toEqual([
+      expect.stringMatching(/\/inter-latin-wght-normal\.[\w-]+\.woff2$/),
+      expect.stringMatching(/\/brand\/noto-xca\.woff2$/),
+    ]);
+    expect(fonts.sort()).toEqual(preloads);
+  });
+}
+
 for (const javaScriptEnabled of [false, true]) {
   test.describe(javaScriptEnabled ? "水合后" : "无脚本静态页", () => {
     test.use({ javaScriptEnabled });
@@ -16,6 +36,12 @@ for (const javaScriptEnabled of [false, true]) {
         );
         if (javaScriptEnabled)
           await expect(page.locator(".home[data-ready]")).toBeVisible();
+        else {
+          await expect(
+            page.locator('link[rel="stylesheet"]:not([disabled])'),
+          ).toHaveCount(0);
+          await expect(page.locator(".home")).toHaveCSS("display", "grid");
+        }
 
         await expect(page).toHaveURL(path);
         await expect(page.locator("html")).toHaveAttribute("lang", lang);

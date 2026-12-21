@@ -1,3 +1,5 @@
+import { globSync } from "node:fs";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PurgeCSS } from "purgecss";
 
@@ -7,19 +9,24 @@ const themeScript = fileURLToPath(
 const brandDir = fileURLToPath(
   new URL("./public/brand/", import.meta.url),
 ).replaceAll("\\", "/");
+const styleSources = ["app/**/*.vue", "app/assets/home.css"];
 
 export default defineNuxtConfig({
   compatibilityDate: "2026-11-01",
   devtools: { enabled: false },
   telemetry: false,
   css: ["@neoverse-ui/tailwind/index.css", "~/assets/home.css"],
-  features: { inlineStyles: false },
+  features: { inlineStyles: true },
   experimental: {
     appManifest: false,
     entryImportMap: false,
     payloadExtraction: "client",
   },
   vite: {
+    optimizeDeps: {
+      // Keep mappings without embedding another copy of each dependency.
+      rolldownOptions: { output: { sourcemapExcludeSources: true } },
+    },
     plugins: [
       {
         name: "xca-local-ui",
@@ -30,11 +37,14 @@ export default defineNuxtConfig({
           const css = source.replace(/@font-face\{[^}]*\}/g, "");
           if (/url\(\s*['"]?https?:/i.test(css))
             throw new Error("Neoverse 样式包含未处理的外部资源");
-          // Vite hot-updates the consuming Vue/CSS files, not this cached dependency.
-          if (this.environment.mode === "dev") return css;
+          // Invalidate the cached stylesheet when a consumer adds or removes a class.
+          if (this.environment.mode === "dev") {
+            for (const path of globSync(styleSources))
+              this.addWatchFile(resolve(path).replaceAll("\\", "/"));
+          }
           const [bundle] = await new PurgeCSS().purge({
             css: [{ raw: css }],
-            content: ["app/**/*.vue", "app/assets/home.css"],
+            content: styleSources,
             variables: true,
             keyframes: true,
             safelist: {
@@ -67,7 +77,11 @@ export default defineNuxtConfig({
             },
           });
           if (!bundle) throw new Error("Neoverse 样式裁剪未生成结果");
-          return bundle.css;
+          // Vite otherwise inlines the entire unpruned library in a fallback CSS map.
+          return {
+            code: bundle.css,
+            map: { version: 3, names: [], sources: [], mappings: "" },
+          };
         },
       },
       {

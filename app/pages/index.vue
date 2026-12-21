@@ -1,13 +1,11 @@
 <script setup lang="ts">
-import {
-  ArrowUpRight,
-  Globe,
-  Languages,
-  Moon,
-  Pause,
-  Play,
-  Sun,
-} from "@lucide/vue";
+import ArrowUpRight from "@lucide/vue/dist/esm/icons/arrow-up-right.mjs";
+import Globe from "@lucide/vue/dist/esm/icons/globe.mjs";
+import Languages from "@lucide/vue/dist/esm/icons/languages.mjs";
+import Moon from "@lucide/vue/dist/esm/icons/moon.mjs";
+import Pause from "@lucide/vue/dist/esm/icons/pause.mjs";
+import Play from "@lucide/vue/dist/esm/icons/play.mjs";
+import Sun from "@lucide/vue/dist/esm/icons/sun.mjs";
 import {
   animateAppearanceChange,
   attachLayoutSizeMotion,

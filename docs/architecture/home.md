@@ -18,15 +18,18 @@ Status: adopted
 - 两个产品标题使用本地 Inter 可变字体与 Neoverse-UI 的 Display Medium 字重和字距。字号以 Display Large 为基准，最多放大至 1.5 倍，并受视口宽高限制。Portal 和 OJ 分别使用蓝色和绿色，强制配色时保留系统文字颜色。
 - 标签页图标与 XCA Portal 共用官方标识的裁切及系统明暗配色。页内标识跟随页面主题，两者不修改原图。右上角 GitHub 指向[本站仓库](https://github.com/XAUFE-CA/XCA-Home)，页脚 XAUFE-CA 指向[学社组织](https://github.com/XAUFE-CA)。
 - 页脚采用 [XCA Portal 的版权署名规则](https://github.com/XAUFE-CA/XCA-Portal/blob/main/docs/architecture/site-shell/footer.md)，年份按生成时的年份计算。中英文页脚均保留中文备案号并链接至工信部备案查询，手机上排在署名下方。
-- Neoverse-UI 提供图标按钮、文字按钮、分隔符、沉浸式滚动条和 Aurora Glass 材质。Chromium 和 WebKit 上的 `UiScrollbar` 跟随文档滚动，空闲后隐去。Firefox 和无脚本页面使用 `scrollbar-immersive` 原生样式，避免脚本定位与异步滚动冲突。保留原生触摸和键盘滚动，不嵌套滚动区。[构建配置](../../nuxt.config.ts) 始终去除外部字体声明。开发时保留组件库样式，让热更新能直接使用新增的类和变量；静态构建才裁剪未使用的样式。新增控件要同时核对保留规则、交互态和实际材质。
+- Neoverse-UI 提供图标按钮、文字按钮、分隔符、沉浸式滚动条和 Aurora Glass 材质。Chromium 和 WebKit 上的 `UiScrollbar` 跟随文档滚动，空闲后隐去。Firefox 和无脚本页面使用 `scrollbar-immersive` 原生样式，避免脚本定位与异步滚动冲突。保留原生触摸和键盘滚动，不嵌套滚动区。
+- [构建配置](../../nuxt.config.ts) 在开发与静态生成时都去除外部字体声明，按 Vue 文件和主页样式裁剪组件库。Vite 监听这些来源，类名变化时重新计算保留范围。新增控件时核对动态类名、变量、交互态和实际材质。Lucide 按图标文件导入，避免开发页下载整套图标。
 - 右键、菜单键或 `Shift+F10` 打开 Neoverse 的 `UiContextMenu`。命中产品时先显示该产品的操作，其后是“显示”和“语言”两组。显示组管理主题和动画，系统要求减少动态效果时不显示动画开关。保留链接、图片和文字选区的原生菜单。
 - [产品场景](../../app/components/ProductScene.vue) 将前景 SVG 和 [背景画布](../../app/graphics/fields.ts) 分开。二者按场景可见性和用户偏好同步启停。画布限制像素尺寸，视差不改变文本与链接位置，装饰层不参与命中测试和读屏。
 - XCA Portal 用球面节点和双向轨道表达社区连接。XCA OJ 在点阵上排印 A+B 题的 C++ 片段，五段短线依次显示测试点进度。`Judging` 和 `Accepted` 是图中的文字，不是控件或服务状态。减少动态效果时展示完成帧。
 - 首次导航通过 Neoverse-UI 的 `nv-appear` 同步呈现两个产品，标题与图形先出现，说明与操作随后淡入。刷新和历史返回时直接显示正文，不从透明状态重播入场。画布绘制后单独显现。聚焦时立即显示对应控件，停用脚本或减少动态效果时直接显示静态内容。
-- [本地字体](../../app/assets/fonts.css) 的声明随 HTML 提供，预加载中英文字体。水合或热更新替换页面样式时，浏览器不必重新注册字体。
+- [本地字体](../../app/assets/fonts.css) 的声明随 HTML 提供。页面已关闭光学尺寸调整，Inter 只加载字重轴。两个语言版本都包含中英文，均在正文样式前预加载两种字体。水合或热更新替换页面样式时，浏览器不必重新注册字体。
 - [首帧脚本](../../public/theme.js) 优先使用本地主题记录，无记录时读取系统配色。[偏好管理](../../app/composables/usePreferences.ts) 接管主题切换、页面可见性和减少动态效果。存储不可用时仍能切换当前页面的主题。
 
 ## 静态交付
+
+Nuxt 将裁剪后的首页样式内联到两份 HTML，减少首次绘制等待的请求。两种语言各自包含样式，水合后切换语言复用当前文档。首帧主题脚本仍从同源同步加载。
 
 [静态处理](../../scripts/static.ts) 把生成的可执行配置脚本转成同源资源，保留不可执行的 JSON 数据。关闭脚本后仍能读取产品和使用原生链接。预览与目标平台使用同一份 [响应头配置](../../edgeone.json)，缺失文件返回错误，不以首页替代。站点不依赖外部业务 API，也不设置身份 Cookie。
 
