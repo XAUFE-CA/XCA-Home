@@ -1,8 +1,13 @@
 import { createHash } from "node:crypto";
+import { lstatSync } from "node:fs";
 import { join } from "node:path";
 import edgeone from "../edgeone.json" with { type: "json" };
 
 const root = edgeone.outputDirectory;
+// Nuxt 会更新 dist 链接，但会保留同名普通目录，不能处理其中的旧产物。
+if (!lstatSync(root).isSymbolicLink())
+  throw new Error(`${root} 应为 nuxt generate 创建的静态产物链接`);
+
 const locales = new Map([
   ["index.html", "zh-CN"],
   ["en/index.html", "en"],
@@ -11,7 +16,7 @@ const locales = new Map([
 for (const name of ["robots.txt", "sitemap.xml", "theme.js"]) {
   const file = Bun.file(join(root, name));
   if (!(await file.exists()) || !file.size)
-    throw new Error(`${name}: 静态文件缺失或为空`);
+    throw new Error(`${join(root, name)}: 静态文件缺失或为空`);
 }
 
 // 只提取 Nuxt 的配置脚本，保留原位置和同步执行顺序，不改动 JSON 载荷。

@@ -1,7 +1,7 @@
 {
   "buildCommand": "bun x bun@1.5.0 run build",
   "installCommand": "bun x bun@1.5.0 install --frozen-lockfile",
-  "outputDirectory": ".output/public",
+  "outputDirectory": "dist",
   "nodeVersion": "24.18.0",
   "headers": [
     {

@@ -29,6 +29,8 @@ Status: adopted
 
 ## 静态交付
 
+`nuxt generate` 将 `dist` 链接到本次构建的静态目录。本地构建指向 `.output/public`，EdgeOne 的 Nuxt 插件将目标改为 `.edgeone/assets`。[静态处理](../../scripts/static.ts) 和 [本地预览](../../scripts/preview.ts) 共用 [发布配置](../../edgeone.json) 中的 `dist` 入口。若同名普通目录阻止 Nuxt 创建链接，静态处理会终止，避免校验旧产物。
+
 Nuxt 将裁剪后的首页样式内联到两份 HTML，减少首次绘制等待的请求。两种语言各自包含样式，水合后切换语言复用当前文档。首帧主题脚本仍从同源同步加载。
 
 [静态处理](../../scripts/static.ts) 把生成的可执行配置脚本转成同源资源，保留不可执行的 JSON 数据。关闭脚本后仍能读取产品和使用原生链接。预览与目标平台使用同一份 [响应头配置](../../edgeone.json)，缺失文件返回错误，不以首页替代。站点不依赖外部业务 API，也不设置身份 Cookie。
