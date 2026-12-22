@@ -21,15 +21,15 @@
   "dependencies": {
     "@fontsource-variable/inter": "5.3.2",
     "@lucide/vue": "1.94.0",
-    "@neoverse-ui/motion": "0.4.0",
-    "@neoverse-ui/vue": "0.6.0",
+    "@neoverse-ui/motion": "0.4.1",
+    "@neoverse-ui/vue": "0.6.1",
     "nuxt": "4.7.1",
     "vue": "3.5.48",
     "vue-router": "5.7.6"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
-    "@neoverse-ui/tailwind": "0.5.0",
+    "@neoverse-ui/tailwind": "0.5.1",
     "@nuxt/eslint-config": "1.17.0",
     "@playwright/test": "1.65.1",
     "@types/bun": "1.5.0",
