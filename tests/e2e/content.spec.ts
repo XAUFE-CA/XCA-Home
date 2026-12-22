@@ -156,6 +156,51 @@ for (const javaScriptEnabled of [false, true]) {
             "真诚、包容、和谐、热爱",
           );
       });
+
+      test(`${lang} 装饰、控件与产品标题不可选中，正文仍可选中`, async ({
+        page,
+        browserName,
+      }) => {
+        await page.goto(path);
+        const unselectable = [
+          ".scene",
+          ".scene svg text",
+          ".masthead nav",
+          ".masthead .ui-divider",
+          ".brand img",
+          ".copy h2",
+          "[data-product='portal'] .ui-button",
+          "[data-product='oj'] .ui-button",
+          "[data-product='portal'] .domain svg",
+          ".colophon .motion",
+        ];
+        for (const selector of unselectable)
+          await expect(page.locator(selector).first()).toHaveCSS(
+            "user-select",
+            "none",
+          );
+        if (javaScriptEnabled) {
+          await expect(page.locator(".home[data-ready]")).toBeVisible();
+          if (browserName !== "firefox")
+            await expect(page.locator(".ui-scrollbar")).toHaveCSS(
+              "user-select",
+              "none",
+            );
+        }
+        const selectable = [
+          ".brand span",
+          ".summary strong",
+          ".summary .topics",
+          ".domain",
+          ".colophon p",
+          ".colophon small",
+        ];
+        for (const selector of selectable)
+          await expect(page.locator(selector).first()).not.toHaveCSS(
+            "user-select",
+            "none",
+          );
+      });
     }
   });
 }
@@ -317,8 +362,9 @@ test("右键菜单区分产品，切换主题和语言，保留链接和选区�
   expect(
     await native(page.getByRole("link", { name: "portal.xcac.net" })),
   ).toBe(true);
-  await portal.selectText();
-  expect(await native(portal)).toBe(true);
+  const summary = page.locator('[data-product="portal"] .summary strong');
+  await summary.selectText();
+  expect(await native(summary)).toBe(true);
   await expect(menu).toBeHidden();
 });
 

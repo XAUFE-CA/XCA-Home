@@ -51,6 +51,18 @@ body {
   padding-bottom: env(safe-area-inset-bottom);
 }
 
+/* 装饰、控件与产品标题不参与文本选区；简介、域名和页脚文案仍可复制。 */
+.scene,
+.scene *,
+.masthead nav,
+.copy h2,
+.home :is(button, [role="menu"], [role="menu"] *, .ui-scrollbar, .ui-divider),
+.brand img,
+.octocat,
+.domain svg {
+  user-select: none;
+}
+
 .masthead,
 .colophon {
   margin-inline: max(var(--gutter), env(safe-area-inset-left))
@@ -277,10 +289,6 @@ body {
       );
       background-clip: text;
       -webkit-text-fill-color: transparent;
-    }
-    .copy h2::selection {
-      -webkit-text-fill-color: HighlightText;
-      background-color: Highlight;
     }
   }
 }
