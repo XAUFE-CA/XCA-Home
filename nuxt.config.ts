@@ -23,11 +23,19 @@ export default defineNuxtConfig({
     payloadExtraction: "client",
   },
   vite: {
-    optimizeDeps: {
-      // Keep mappings without embedding another copy of each dependency.
-      rolldownOptions: { output: { sourcemapExcludeSources: true } },
-    },
     plugins: [
+      {
+        name: "xca-nuxt-css-sourcemap",
+        // Nuxt still sets the legacy CSS option for both Vite environments.
+        config(config) {
+          if (config.css?.devSourcemap === undefined) return;
+          config.dev ??= {};
+          const sourcemap = (config.dev.sourcemap ??= {});
+          if (typeof sourcemap !== "boolean")
+            sourcemap.css ??= config.css.devSourcemap;
+          delete config.css.devSourcemap;
+        },
+      },
       {
         name: "xca-local-ui",
         enforce: "pre",

@@ -20,7 +20,7 @@ export const test = base.extend({
       },
     );
     page.on("pageerror", (error) =>
-      failures.push(error.stack ?? error.message),
+      failures.push(error.stack || `${error.name}: ${error.message}`),
     );
     page.on("console", (message) => {
       if (["error", "assert", "warning"].includes(message.type())) {

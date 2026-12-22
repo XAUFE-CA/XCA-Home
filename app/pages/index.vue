@@ -153,11 +153,20 @@ onMounted(() => {
     rootAttributesOnly: true,
   });
   window.addEventListener("keydown", showMenu);
+  // Neoverse 跳过语言视图过渡时不会处理 ViewTransition.ready 的拒绝；只忽略这类中断。
+  window.addEventListener("unhandledrejection", ignoreSkippedTransition);
   onBeforeUnmount(() => {
     window.removeEventListener("keydown", showMenu);
+    window.removeEventListener("unhandledrejection", ignoreSkippedTransition);
     stop();
   });
 });
+
+function ignoreSkippedTransition(event: PromiseRejectionEvent) {
+  const reason: unknown = event.reason;
+  if (reason instanceof DOMException && reason.name === "AbortError")
+    event.preventDefault();
+}
 
 // Keep the previous copy until Neoverse captures it, including on back/forward.
 watch(requested, (next) =>
@@ -313,6 +322,7 @@ useSeoMeta({
             <component
               :is="product.available ? 'a' : 'span'"
               class="domain"
+              :class="{ 'ui-breadcrumb__link': product.available }"
               :href="product.available ? destination(product) : undefined"
               :tabindex="product.available ? 0 : undefined"
               @click="enter(product, $event)"
@@ -329,6 +339,7 @@ useSeoMeta({
       <small lang="en">
         © {{ years }}
         <a
+          class="ui-breadcrumb__link"
           :href="copyright.organizationUrl"
           target="_blank"
           rel="noopener noreferrer"
@@ -339,6 +350,7 @@ useSeoMeta({
         >
         <span aria-hidden="true"> | </span>
         <a
+          class="ui-breadcrumb__link"
           :href="copyright.authorUrl"
           target="_blank"
           rel="noopener noreferrer"
@@ -351,7 +363,7 @@ useSeoMeta({
       <p>{{ text.motto }}</p>
       <div class="footer-tools">
         <a
-          class="registration"
+          class="registration ui-breadcrumb__link"
           lang="zh-CN"
           :href="copyright.registrationUrl"
           target="_blank"

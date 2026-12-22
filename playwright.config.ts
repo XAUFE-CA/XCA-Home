@@ -6,6 +6,7 @@ export const common = defineConfig({
   forbidOnly: true,
   retries: 0,
   workers: 2,
+  updateSnapshots: "none",
   webServer: {
     command: "bun run preview",
     url: baseURL,

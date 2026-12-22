@@ -202,12 +202,20 @@ body {
 }
 .scene canvas {
   mask-image: radial-gradient(ellipse 51% 52%, #000 50%, transparent 100%);
-  transition:
-    filter var(--light-change),
-    opacity var(--neoverse-motion-spatial-duration) var(--ease);
+  transition: filter var(--light-change);
 }
 .home:not([data-ready]) .scene canvas {
   opacity: 0;
+}
+/* 用入场动画替代加载时的透明度过渡，避免无头 WebKit 停在首帧。 */
+.home[data-ready] .scene canvas {
+  animation: canvas-appear var(--neoverse-motion-spatial-duration) var(--ease)
+    backwards;
+}
+@keyframes canvas-appear {
+  from {
+    opacity: 0;
+  }
 }
 /* Let the listing sit directly in the lattice, with quieter dots behind the type. */
 .scene:has(.judge) canvas {
@@ -312,24 +320,28 @@ body {
   gap: 7px;
   font-size: 0.98rem;
 }
+.ui-breadcrumb__link {
+  --neoverse-breadcrumb-link-foreground: var(--muted);
+  margin-block: 0;
+}
 .domain {
   display: inline-flex;
   align-items: center;
   gap: 0.45em;
   min-height: 32px;
-  color: var(--muted);
+  /* 域名完整显示，避免面包屑的圆角裁剪改变图标抗锯齿。 */
+  overflow: visible;
   font-size: 0.875rem;
   letter-spacing: 0.01em;
-  text-decoration: none;
+}
+span.domain {
+  color: var(--muted);
   transition: color var(--light-change);
 }
 .domain svg {
   width: 1em;
   height: 1em;
   stroke-width: 1.6;
-}
-a.domain:is(:hover, :focus-visible) {
-  color: var(--accent);
 }
 .destination .ui-button {
   min-height: 44px;
@@ -389,13 +401,6 @@ a.domain:is(:hover, :focus-visible) {
   display: inline-flex;
   align-items: center;
   min-height: 28px;
-  color: inherit;
-  text-decoration: none;
-}
-.colophon a:is(:hover, :focus-visible) {
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
 }
 .colophon p {
   letter-spacing: 0.16em;

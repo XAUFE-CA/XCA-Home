@@ -157,6 +157,8 @@ test("Tab 顺序、焦点扩张与开发中入口的键盘和点击行为", asyn
     await expect(target).toBeFocused();
     await expect(target).toBeInViewport();
     await expect(page.locator(`${selector}:focus-visible`)).toHaveCount(1);
+    if (await target.evaluate((el) => el.matches("a.domain, footer a")))
+      await expect(target).toHaveCSS("opacity", "1", { pseudo: "after" });
     if (selector.includes("portal")) await expectLayout(page, 60);
     if (selector.includes("oj")) {
       await expectLayout(page, 40);
@@ -186,6 +188,30 @@ test("Tab 顺序、焦点扩张与开发中入口的键盘和点击行为", asyn
     await page.mouse.up();
     await expect(page).toHaveURL("/");
   }
+});
+
+test("域名与页脚文字链接悬停时显示面包屑底色，移开后复位", async ({ page }) => {
+  await openHome(page);
+  const portal = page.locator('[data-product="portal"]');
+  await portal.hover();
+  await expectLayout(page, 60);
+  const plate = { pseudo: "after" } as const;
+  for (const link of await page.locator("a.domain, footer a").all()) {
+    await expect(link).toHaveCSS("opacity", "0", plate);
+    await expect(link).not.toHaveCSS("transform", "none", plate);
+    await link.hover();
+    await expect(link).toHaveCSS("opacity", "1", plate);
+    await expect(link).toHaveCSS("transform", "none", plate);
+    await expect(link).not.toHaveCSS(
+      "background-color",
+      "rgba(0, 0, 0, 0)",
+      plate,
+    );
+    await expect(link).toHaveCSS("text-decoration-line", "none");
+    await page.locator("header h1").hover();
+    await expect(link).toHaveCSS("opacity", "0", plate);
+  }
+  await expect(page.locator("span.domain")).toHaveCSS("content", "none", plate);
 });
 
 test("桌面悬停与快速反向切换后稳定在最后一个目标，离开后复位", async ({

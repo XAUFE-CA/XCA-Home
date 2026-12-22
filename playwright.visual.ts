@@ -15,7 +15,6 @@ if (
 export default defineConfig(common, {
   testDir: "./tests/visual",
   snapshotPathTemplate: "{testDir}/baselines/{arg}{ext}",
-  updateSnapshots: "none",
   workers: 1,
   projects: [{ name: "chromium", use: { browserName: "chromium" } }],
   use: {
